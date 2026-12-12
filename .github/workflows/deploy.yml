@@ -57,6 +57,13 @@ jobs:
       - name: Test release validation and rollback
         run: python3 -B -m unittest discover -s scripts/deploy -p 'test_*.py'
 
+      - name: Pin the disposable MySQL server public key
+        env:
+          MYSQL_SERVICE_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          mkdir -p .data
+          docker cp "$MYSQL_SERVICE_CONTAINER:/var/lib/mysql/public_key.pem" .data/ci-mysql-public-key.pem
+
       - name: Exercise the API against a disposable MySQL database
         env:
           ATABLE_TEST_MYSQL: '1'

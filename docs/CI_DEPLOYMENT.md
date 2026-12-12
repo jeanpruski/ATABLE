@@ -64,7 +64,7 @@ Coller dans `ATABLE_SSH_KNOWN_HOSTS` et enregistrer. Ne jamais coller une clé p
 
 Après publication explicitement demandée du code sur `master`, le workflow lance : formatage, TypeScript, ESLint, tests métier/API SQLite, build, tests Python de réception/rollback, parcours API sur un service MySQL 8.4 jetable et parcours Chromium ordinateur/mobile. Une pull request effectue ces vérifications sans étape de déploiement. La base réelle de l’hébergement n’est jamais utilisée pour les tests.
 
-Le service CI utilise uniquement `atable_ci` sur `127.0.0.1:3306`, un utilisateur limité à cette base et un mot de passe de test sans lien avec la production. Le parcours MySQL refuse une base déjà remplie et n’exécute aucun reset. Le service jetable disparaît à la fin du job. Cette validation ne remplace pas celle de la version effective de MySQL/MariaDB sur N0C.
+Le service CI utilise uniquement `atable_ci` sur `127.0.0.1:3306`, un utilisateur limité à cette base et un mot de passe de test sans lien avec la production. Le parcours MySQL refuse une base déjà remplie et n’exécute aucun reset. Le service jetable disparaît à la fin du job. Sa clé publique RSA est copiée directement depuis son conteneur puis épinglée pour l’authentification SHA-2 ; aucune récupération automatique de clé non vérifiée ni désactivation des protections du pilote n’est activée. Cette validation ne remplace pas celle de la version effective de MySQL/MariaDB sur N0C.
 
 Quand les contrôles sont verts et que l’installation serveur et les deux secrets sont prêts, créer dans **Settings → Secrets and variables → Actions → Variables** :
 

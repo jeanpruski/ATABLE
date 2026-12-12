@@ -5,6 +5,7 @@ import {
   createPool,
   type Pool,
   type PoolConnection,
+  type PoolOptions,
   type ResultSetHeader,
   type RowDataPacket,
 } from 'mysql2/promise';
@@ -106,7 +107,10 @@ class Mysql implements DB {
     await this.pool.end();
   }
 }
-export async function connectDB(path?: string): Promise<DB> {
+export async function connectDB(
+  path?: string,
+  trustedMysqlPublicKey?: PoolOptions['serverPublicKey'],
+): Promise<DB> {
   if (path !== undefined || process.env.DB_DRIVER !== 'mysql') {
     if (process.env.NODE_ENV === 'production' && path === undefined)
       throw new Error('Production : DB_DRIVER=mysql est obligatoire.');
@@ -124,6 +128,9 @@ export async function connectDB(path?: string): Promise<DB> {
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    // Pin an explicitly trusted RSA key when using MySQL SHA-2 authentication.
+    // Automatic public-key retrieval remains disabled by the driver.
+    serverPublicKey: trustedMysqlPublicKey,
     connectionLimit: 4,
     charset: 'utf8mb4',
     supportBigNumbers: true,

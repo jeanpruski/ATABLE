@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { createApp } from '../src/app';
 import { connectDB, migrate, type DB } from '../src/db';
 import { seed } from '../src/seed';
@@ -20,7 +21,9 @@ beforeAll(async () => {
     process.env.DB_NAME = 'atable_ci';
     process.env.DB_USER = 'atable_ci';
     process.env.DB_PASSWORD = process.env.TEST_MYSQL_PASSWORD ?? '';
-    db = await connectDB();
+    // Copied directly from our disposable container, never fetched over MySQL.
+    const trustedKey = await readFile('.data/ci-mysql-public-key.pem');
+    db = await connectDB(undefined, trustedKey);
     const tables = await db.get<{ count: number }>(
       'SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_schema = ?',
       ['atable_ci'],
