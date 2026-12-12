@@ -46,7 +46,11 @@ npm run release
 
 Les tests API utilisent une base SQLite en mémoire ; les tests navigateur une base temporaire indépendante. Playwright nécessite son navigateur Chromium (`npx playwright install chromium`). Ne pas lancer ces tests contre une base réelle. Le build produit l’interface Vite, `backend/dist/server.cjs` et la CLI de migration/seed `backend/dist/database.cjs`. `server.cjs` est le point d’entrée N0C.
 
-La production impose **MySQL/MariaDB via mysql2**, une origine HTTPS et une clé de première configuration. Aucun service externe n’est encore configuré. Le guide [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) détaille les étapes N0C, les variables, la sauvegarde et le retour arrière. La compatibilité de l’offre générale est documentée ; Node 22 et 24 sont disponibles sur le compte selon l’utilisateur, et Node 24 est retenu. Les droits SQL et le fonctionnement Passenger restent à valider sur le compte avant mise en production. La connexion SSH propre à À Table est validée et les fichiers privés du déploiement sont installés ; les clés et déploiements BUDG sont conservés. Le [workflow GitHub Actions](docs/CI_DEPLOYMENT.md) est préparé localement avec une clé CI distincte et une publication conditionnée à `ATABLE_DEPLOY_ENABLED=true` après installation du serveur ; il n’est pas encore publié ou activé.
+L’application est en ligne sur **https://atable.prjski.com**, avec Node 24.24.0 et une base MariaDB 10.11.20 dédiée. Le premier compte a été créé par l’utilisateur ; sa connexion est confirmée et la clé de première configuration a été retirée. HTTP redirige vers HTTPS. Les variables privées et les sauvegardes restent hors de Git et de la racine publique.
+
+Le [déploiement GitHub Actions](docs/CI_DEPLOYMENT.md) est publié et activé : un push sur `master` lance les contrôles, puis publie la livraison avec une clé réservée à À Table. Les tests SQLite, MySQL 8.4 jetable, les 18 tests du déploiement et les parcours Chromium ordinateur/mobile passent. Le récepteur vérifie la version servie et peut remettre le code précédent ; il ne restaure jamais automatiquement la base. Les accès BUDG restent distincts et son entrée SSH CI a été rétablie/testée sans modifier son code, ses données ou son workflow.
+
+Le guide [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) documente la configuration, les sauvegardes et le retour arrière. Un export SQL initial privé est réalisé ; la restauration isolée et Safari/iPhone réel restent à valider.
 
 ## Limites du MVP
 

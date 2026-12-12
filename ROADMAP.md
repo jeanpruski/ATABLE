@@ -26,12 +26,13 @@ Mise à jour : 12 décembre 2026. Dépôt initialement vide hors README ; remote
 - [x] Documenter variables, sous-domaine, HTTPS, mises à jour, sauvegarde et retour arrière.
 - [x] Versions Node 22 et 24 disponibles, confirmées par l’utilisateur ; Node 24 retenu.
 - [x] Préparer localement GitHub Actions, une clé CI distincte et un récepteur limité à À Table.
-- [ ] Installer le récepteur et les secrets, publier le workflow et activer les déploiements après vérification serveur.
-- [ ] Relever le moteur/version SQL, l’accès SSH et les paramètres proxy sur le compte.
+- [x] Installer le récepteur et les secrets, publier le workflow et activer les déploiements après vérification serveur.
+- [x] Confirmer MariaDB 10.11.20, l’accès SSH dédié, Node 24.24.0 ; conserver TRUST_PROXY=0 sans élargir la confiance aux en-têtes.
 - [x] Sous-domaine `atable.prjski.com` créé par l’utilisateur (cible corrigée).
-- [ ] Vérifier son dossier dédié et HTTPS, puis créer/configurer l’application Node et sa base dédiée.
-- [ ] Exécuter migrations et tests d’intégration sur MySQL/MariaDB réel.
-- [ ] Déployer, valider HTTPS, Passenger, cookie sécurisé, deux appareils et restauration.
+- [x] Vérifier son dossier dédié et HTTPS, configurer uniquement son application Node et sa base dédiée.
+- [x] Exécuter migrations/seed sur MariaDB réel et les 19 tests API sur MySQL 8.4 jetable dans GitHub Actions.
+- [x] Déployer, vérifier HTTPS/Passenger, version servie, interface Chromium ordinateur/mobile et première connexion réelle.
+- [ ] Valider Safari/iPhone réel, restauration SQL dans une base isolée et politique de sauvegarde/rétention.
 
 ## Phase 3 — personnalisation
 
@@ -107,9 +108,9 @@ Mise à jour : 12 décembre 2026. Dépôt initialement vide hors README ; remote
 
 ## Reprise suivante
 
-1. Faire charger la clé désormais présente `~/.ssh/atable_planethoster` et ajouter/vérifier sa partie publique dans N0C, puis vérifier l’accès et inspecter uniquement les chemins d’À Table. HTTPS et Node 24 sont déjà vérifiés.
-2. Suivre `docs/DEPLOYMENT.md` avec un dossier et une base réservés à À Table ; conserver BUDG intact.
-3. Valider le pilote et le schéma sur une base MySQL/MariaDB de recette avant mise en production.
+1. Vérifier le dernier résultat GitHub Actions et `/api/health` avant toute mise à jour ; les push sur `master` sont autorisés pour cette mise en ligne et ses corrections.
+2. Préserver les dossiers et accès BUDG, les variables privées et les données de production. Vérifier les clés CI après toute modification N0C des clés SSH.
+3. Valider une restauration dans une base isolée, la rétention des sauvegardes et Safari/iPhone réel.
 4. Reprendre ensuite les tâches phase 3, avec tests métier sur les nouveaux comportements.
 
 ## Installation initiale — suite du 12 décembre 2026
@@ -120,3 +121,13 @@ Mise à jour : 12 décembre 2026. Dépôt initialement vide hors README ; remote
 - Base et utilisateur confirmés par l’utilisateur : `ghmhtrcg_atable`. Mot de passe préparé dans un fichier local ignoré, aucun secret envoyé dans le chat.
 - L’entrée de la clé CI BUDG était absente du fichier SSH courant. Son accès public limité à son programme existant a été rétabli, puis la clé CI À Table a été ajoutée. Toutes les lignes SSH présentes ont été conservées ; les deux clés authentifient et refusent une commande arbitraire, sans aucun déploiement BUDG. Code, données et workflow BUDG inchangés.
 - Après un futur ajout de clé dans N0C, vérifier les entrées à commande forcée : l’interface peut reconstruire le fichier des clés.
+
+## Mise en ligne réalisée — 12 décembre 2026
+
+- Application active sur https://atable.prjski.com, entrée stable `server.cjs`, Node 24.24.0, MariaDB 10.11.20 dédiée. Migration `001` et 80 recettes chargées ; aucun compte de test ou achat fictif créé en production.
+- Premier compte créé par l’utilisateur ; connexion confirmée. Clé initiale retirée du serveur et export SQL privé réalisé avant activation de CI.
+- HTTPS, redirection HTTP 301, routes React, ressources JavaScript, accès API privé et refus d’exposition de `.env`/`server.cjs` vérifiés. Captures Chromium ordinateur/mobile inspectées, sans erreur JavaScript ni débordement horizontal.
+- Code et workflow poussés avec autorisation explicite. Deux secrets GitHub enregistrés chiffrés et `ATABLE_DEPLOY_ENABLED=true`. Le prochain push sur `master` vérifie puis publie ; les autres branches ne publient pas.
+- GitHub Actions valide les 40 tests SQLite, 19 tests API MySQL 8.4, 18 tests Python et deux parcours Chromium. La clé RSA publique du service MySQL est copiée de son propre conteneur puis épinglée pour l’authentification SHA-2.
+- Code, données et workflow BUDG préservés ; entrée SSH CI rétablie avec restrictions et authentification vérifiée sans déclencher de déploiement BUDG.
+- Limites restantes : Safari/iPhone réel, restauration isolée et politique de sauvegarde/rétention. L’export SQL initial seul ne constitue pas encore une routine de sauvegarde.

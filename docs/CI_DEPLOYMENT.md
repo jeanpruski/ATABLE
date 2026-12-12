@@ -6,11 +6,11 @@ Cible confirmée : **https://atable.prjski.com**. Application Node 24 : **`/home
 source /home/ghmhtrcg/nodevenv/atable/24/bin/activate
 ```
 
-Le workflow est préparé localement dans [.github/workflows/deploy.yml](../.github/workflows/deploy.yml). **Il n’est pas encore publié ni activé.** La variable GitHub `ATABLE_DEPLOY_ENABLED` doit rester absente tant que l’installation serveur n’est pas terminée. Aucun fichier, secret, accès ou workflow de BUDG n’est modifié.
+Le workflow [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) est publié sur `master` et activé avec `ATABLE_DEPLOY_ENABLED=true`. L’application est en ligne, le premier compte réel est créé et la clé de première configuration est retirée. Les vérifications GitHub passent sur SQLite, MySQL 8.4 et Chromium ; le serveur fonctionne sur MariaDB 10.11.20. Les sections suivantes décrivent l’installation réalisée et les procédures de maintenance. Aucun code, donnée ou workflow BUDG n’a été modifié.
 
 ## 1. Accès d’installation depuis le Mac
 
-La paire `~/.ssh/atable_planethoster` est désormais présente sur le Mac ; ne pas la recréer. La charger avec sa phrase choisie et saisie sur le Mac. Ajouter sa partie publique dans **N0C → Fichiers → Clés SSH → Ajouter**, sous le nom `atable-mac`, en conservant toutes les clés existantes. Les commandes sont dans [DEPLOYMENT.md](DEPLOYMENT.md#accès-ssh-dédié-à-à-table).
+La paire `~/.ssh/atable_planethoster` est présente sur le Mac et la connexion est validée ; ne pas la recréer. La recharger si nécessaire avec sa phrase choisie et saisie sur le Mac. Sa partie publique a été ajoutée dans **N0C → Fichiers → Clés SSH → Ajouter**, sous le nom `atable-mac`, en conservant toutes les clés existantes. Les commandes sont dans [DEPLOYMENT.md](DEPLOYMENT.md#accès-ssh-dédié-à-à-table).
 
 Cette identité sert à l’installation initiale et à l’administration. Elle utilise le compte d’hébergement commun : son nom dédié n’isole pas les fichiers des applications. Les opérations restent limitées à À Table.
 
@@ -30,7 +30,7 @@ Une première livraison ne possède pas encore de version précédente. Si elle 
 
 ## 3. Clé distincte pour GitHub Actions
 
-Une paire CI a été créée localement le 12 décembre 2026 dans `.data/ssh/atable-github-actions`, avec permissions privées ; elle est ignorée par Git. Sa partie privée n’est jamais affichée dans le chat. Son entrée limitée est désormais installée sur le serveur et son refus d’une commande arbitraire est vérifié ; elle reste à enregistrer dans GitHub.
+Une paire CI a été créée localement le 12 décembre 2026 dans `.data/ssh/atable-github-actions`, avec permissions privées ; elle est ignorée par Git. Sa partie privée n’est jamais affichée dans le chat. Son entrée limitée est désormais installée sur le serveur et son refus d’une commande arbitraire est vérifié ; les deux secrets sont aussi enregistrés chiffrés dans GitHub.
 
 Cette clé n’a pas de phrase afin de permettre l’exécution automatique. Son accès serveur sera limité à `deploy <révision Git> <SHA-256>`, avec les restrictions OpenSSH `restrict` : pas de shell interactif, de terminal, de transfert de ports ni d’agent. La ligne complète est préparée dans `.data/ssh/atable-github-actions.authorized_key`, à ajouter à `~/.ssh/authorized_keys` du serveur **sans remplacer les autres lignes**. Ne pas ajouter la clé CI comme une clé d’administration libre dans l’interface N0C. Une sauvegarde de la configuration SSH précède cet ajout. Lors de cette installation, la clé CI BUDG manquait dans le fichier courant : son entrée publique avec commande forcée a été rétablie depuis la configuration existante, sans changer le programme BUDG. L’authentification des deux clés CI et leur refus de `pwd` ont été vérifiés sans déclencher de déploiement. Chaque octet des entrées SSH initialement présentes a été conservé. Après tout futur ajout de clé via N0C, vérifier la présence et les restrictions des entrées CI : l’interface peut reconstruire ce fichier et perdre des lignes ajoutées manuellement.
 
@@ -62,17 +62,17 @@ Coller dans `ATABLE_SSH_KNOWN_HOSTS` et enregistrer. Ne jamais coller une clé p
 
 ## 5. Vérifications et activation
 
-Après publication explicitement demandée du code sur `master`, le workflow lance : formatage, TypeScript, ESLint, tests métier/API SQLite, build, tests Python de réception/rollback, parcours API sur un service MySQL 8.4 jetable et parcours Chromium ordinateur/mobile. Une pull request effectue ces vérifications sans étape de déploiement. La base réelle de l’hébergement n’est jamais utilisée pour les tests.
+Après un push sur `master`, le workflow lance : formatage, TypeScript, ESLint, tests métier/API SQLite, build, tests Python de réception/rollback, parcours API sur un service MySQL 8.4 jetable et parcours Chromium ordinateur/mobile. Une pull request effectue ces vérifications sans étape de déploiement. La base réelle de l’hébergement n’est jamais utilisée pour les tests.
 
 Le service CI utilise uniquement `atable_ci` sur `127.0.0.1:3306`, un utilisateur limité à cette base et un mot de passe de test sans lien avec la production. Le parcours MySQL refuse une base déjà remplie et n’exécute aucun reset. Le service jetable disparaît à la fin du job. Sa clé publique RSA est copiée directement depuis son conteneur puis épinglée pour l’authentification SHA-2 ; aucune récupération automatique de clé non vérifiée ni désactivation des protections du pilote n’est activée. Cette validation ne remplace pas celle de la version effective de MySQL/MariaDB sur N0C.
 
-Quand les contrôles sont verts et que l’installation serveur et les deux secrets sont prêts, créer dans **Settings → Secrets and variables → Actions → Variables** :
+L’installation serveur et les deux secrets sont prêts, et les contrôles ont réussi. La variable suivante est activée dans **Settings → Secrets and variables → Actions → Variables** :
 
 | Nom                     | Valeur |
 | ----------------------- | ------ |
 | `ATABLE_DEPLOY_ENABLED` | `true` |
 
-[Procédure officielle GitHub pour les variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables). Lancer ensuite **Actions → Verify and deploy À Table → Run workflow → master** pour la première publication. Les prochains push sur `master` publieront automatiquement après réussite des vérifications. Une autre branche ne publie pas. Retirer la variable ou lui donner une autre valeur désactive les prochaines publications, sans arrêter le site.
+[Procédure officielle GitHub pour les variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables). Pour relancer une publication manuellement : **Actions → Verify and deploy À Table → Run workflow → master**. Les prochains push sur `master` publieront automatiquement après réussite des vérifications. Une autre branche ne publie pas. Retirer la variable ou lui donner une autre valeur désactive les prochaines publications, sans arrêter le site.
 
 ## Fonctionnement sur le serveur
 
@@ -88,13 +88,13 @@ En cas d’échec après activation, le code précédent est réactivé et contr
 
 Une modification du programme Python ou de l’entrée stable nécessite une installation d’administration séparée. Le workflow ne peut pas remplacer ces fichiers de contrôle lui-même.
 
-## État de cette préparation
+## État de la mise en ligne — 12 décembre 2026
 
-- Workflow, réception sécurisée et clé CI préparés localement.
-- Vérifications locales réussies : 40 tests métier/API SQLite, 18 tests de déploiement, deux parcours navigateur, formatage, types, lint, build, YAML et validation de l’archive réelle sans clé ni secret. Le workflow complet et son service MySQL restent à exécuter sur GitHub.
-- Chemin de l’environnement Node confirmé par l’utilisateur.
-- Connexion SSH d’administration validée avec la nouvelle clé À Table.
-- Bootstrap, programme Python et variables privés installés ; démonstration encore active.
-- Base et utilisateur dédiés confirmés : `ghmhtrcg_atable`. Le mot de passe n’a pas été envoyé dans le chat.
-- Livraison applicative, validation SQL/HTTPS, secrets GitHub, publication du code et activation de CI encore à effectuer.
-- Aucun déploiement applicatif ni push Git effectué. Code, données et workflow BUDG inchangés ; son entrée SSH CI manquante a été rétablie et testée sans lancer de publication.
+- Application en ligne, version vérifiée par `/api/health`, interface ordinateur/mobile rendue sans erreur JavaScript ni débordement horizontal.
+- Connexion SSH d’administration validée. Bootstrap, programme Python et variables privés installés. N0C utilise `server.cjs`, Node 24 et le mode Production ; HTTP redirige vers HTTPS pour ce seul domaine.
+- Base et utilisateur dédiés `ghmhtrcg_atable`, MariaDB 10.11.20. Migration `001` et 80 recettes chargées, sans compte préconfiguré ni achat fictif.
+- Premier compte créé par l’utilisateur et connexion confirmée. Clé de première configuration retirée, export SQL initial privé réalisé.
+- Deux secrets GitHub enregistrés chiffrés, code et workflow poussés avec autorisation explicite, publication automatique activée sur `master`.
+- Contrôles réussis : formatage, types, lint, 40 tests métier/API SQLite, 19 tests API MySQL 8.4 jetable, 18 tests de déploiement et deux parcours Chromium. La clé publique du service MySQL est épinglée, sans désactiver les protections d’authentification.
+- Code, données et workflow BUDG inchangés ; son entrée SSH CI manquante a été rétablie puis testée sans lancer de publication BUDG.
+- À valider séparément : restauration d’un export dans une base isolée, politique de sauvegarde/rétention et Safari/iPhone réel. Les tests de navigation mobiles utilisent Chromium avec émulation iPhone.

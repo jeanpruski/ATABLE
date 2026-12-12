@@ -1,6 +1,6 @@
 # Déployer À Table sur PlanetHoster
 
-Cible : **https://atable.prjski.com**. Offre confirmée : **The World / N0C**. Le sous-domaine a été créé par l’utilisateur. La racine N0C déclarée est `/atable` ; le chemin absolu sera relevé sur le serveur avant transfert. HTTPS répond et une page de démonstration Node.js 24.24.0 a été vérifiée. Le code À Table et sa base ne sont pas encore déployés.
+Cible : **https://atable.prjski.com**. Offre confirmée : **The World / N0C**. Le sous-domaine a été créé par l’utilisateur. La racine N0C déclarée est `/atable` ; le chemin absolu sera relevé sur le serveur avant transfert. À Table est en ligne avec Node.js 24.24.0 et MariaDB 10.11.20. Son répertoire réel est `/home/ghmhtrcg/atable`, les variables privées restent dans `/home/ghmhtrcg/atable-private`. Le premier compte a été créé par l’utilisateur et la clé de première configuration a été retirée. GitHub Actions est publié et activé ; les étapes ci-dessous servent aussi de procédure de reprise.
 
 Documentation officielle consultée le **12 décembre 2026** :
 
@@ -17,7 +17,7 @@ Les chemins exacts, la version de Node et l’adresse du serveur SQL dépendent 
 
 Se connecter à N0C depuis l’espace client PlanetHoster. Dans **Langages → Node.js**, relever les versions proposées. L’application demande **Node 22.13 ou supérieur**. L’utilisateur confirme que 22 et 24 sont disponibles : choisir **Node.js 24**, branche LTS maintenue ([calendrier officiel](https://nodejs.org/en/about/previous-releases)). Relever aussi l’accès SSH/terminal et, dans **Bases de données**, le moteur/version SQL et la possibilité de créer une base dédiée. Si ces options sont absentes, vérifier avec le support avant de figer la production.
 
-Les versions 22 et 24 sont confirmées ; la démonstration tourne actuellement en 24.24.0. Aucun mot de passe, contenu de clé privée ou secret de base ne doit être envoyé dans le chat.
+Les versions 22 et 24 sont confirmées ; la démonstration tourne actuellement en 24.24.0. Aucun mot de passe, contenu de clé privée ou secret de base ne doit être envoyé dans le chat. La base et l’utilisateur effectifs sont `ghmhtrcg_atable`, sur MariaDB 10.11.20.
 
 ## Étape 2 — vérifier le sous-domaine déjà créé
 
@@ -131,13 +131,15 @@ Redémarrer **uniquement À Table** depuis N0C. Passenger prend en charge le pro
 
 ## Mises à jour
 
-L’utilisateur a choisi le même principe que BUDG : déploiement automatique via GitHub Actions, avec une clé réservée à À Table. La préparation, les deux secrets du dépôt et l’activation après installation initiale sont décrits dans [CI_DEPLOYMENT.md](CI_DEPLOYMENT.md). Le workflow reste désactivé tant que `ATABLE_DEPLOY_ENABLED` est absent. La procédure manuelle ci-dessous reste disponible pour la maintenance.
+L’utilisateur a choisi le même principe que BUDG : déploiement automatique via GitHub Actions, avec une clé réservée à À Table. La préparation, les deux secrets du dépôt et l’activation après installation initiale sont décrits dans [CI_DEPLOYMENT.md](CI_DEPLOYMENT.md). Le workflow est désormais activé avec `ATABLE_DEPLOY_ENABLED=true` ; retirer cette variable désactive les prochaines publications. La procédure manuelle ci-dessous reste disponible pour la maintenance.
 
 Faire les tests localement, créer une nouvelle archive, conserver l’ancienne. Arrêter seulement l’application À Table, sauvegarder sa base, remplacer les fichiers applicatifs depuis l’archive sans écraser ses secrets, activer l’environnement Node, installer les dépendances, appliquer les nouvelles migrations explicitement prévues par la version, puis redémarrer et vérifier `/api/health`, la connexion et les routes React. Le seed est rejouable et ne réinitialise pas les données du foyer.
 
 Éviter une modification concurrente de la même base pendant une mise à jour. Pour des versions ultérieures avec migrations destructives, préparer une procédure dédiée avant exécution.
 
 ## Sauvegarde et restauration
+
+Un export initial a été réalisé dans `/home/ghmhtrcg/atable-private/backups/before-ci-20261212T125028Z.sql`, permissions privées, après création du compte réel. La restauration dans une base isolée et la politique de rétention restent à valider ; ne pas confondre cet export initial avec une routine de sauvegarde déjà configurée.
 
 Utiliser l’outil d’export SQL N0C/phpMyAdmin ou `mysqldump` dans l’environnement adapté. Stocker les exports **hors de toute racine web**, idéalement aussi hors du compte d’hébergement. Le mot de passe est demandé, pas passé dans la ligne de commande :
 
